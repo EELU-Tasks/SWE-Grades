@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Operating Systems Practical Exam Location</title>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<style>
+
+*{
+box-sizing:border-box;
+margin:0;
+padding:0;
+font-family:"Segoe UI",Tahoma,sans-serif;
+}
+
+body{
+background:#f3f5f9;
+display:flex;
+flex-direction:column;
+min-height:100vh;
+}
+
+/* Header */
+
+.header{
+background:white;
+text-align:center;
+padding:20px;
+box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.logo{
+height:80px;
+width: 160px;
+}
+
+/* Main Container */
+
+.container{
+width:95%;
+max-width:900px;
+margin:40px auto;
+background:white;
+padding:35px;
+border-radius:12px;
+box-shadow:0 8px 25px rgba(0,0,0,0.08);
+text-align:center;
+animation:fadeIn 0.8s ease;
+}
+
+h2{
+margin-bottom:10px;
+}
+
+.hint{
+color:#666;
+font-size:14px;
+margin-bottom:25px;
+}
+
+/* Search */
+
+.search-box{
+display:flex;
+justify-content:center;
+gap:10px;
+flex-wrap:wrap;
+margin-bottom:10px;
+}
+
+input{
+padding:12px;
+font-size:16px;
+border:1px solid #ccc;
+border-radius:6px;
+width:230px;
+transition:0.3s;
+}
+
+input:focus{
+border-color:#0077cc;
+outline:none;
+box-shadow:0 0 5px rgba(0,119,204,0.3);
+}
+
+button{
+padding:12px 20px;
+font-size:16px;
+background:#0077cc;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+background:#005fa3;
+}
+
+/* Table Wrapper */
+
+.table-container{
+margin-top:25px;
+overflow-x:auto;
+}
+
+/* Table */
+
+table{
+width:100%;
+border-collapse:collapse;
+animation:fadeUp 0.5s ease;
+}
+
+th,td{
+padding:12px;
+border:1px solid #ddd;
+white-space:nowrap;
+text-align:center;
+}
+
+th{
+background:#003366;
+color:white;
+}
+
+tr:nth-child(even){
+background:#f7f7f7;
+}
+
+.message{
+margin-top:20px;
+color:red;
+font-weight:600;
+}
+
+/* Loader */
+
+.loader{
+display:none;
+margin-top:20px;
+}
+
+.spinner{
+width:40px;
+height:40px;
+border:4px solid #ddd;
+border-top:4px solid #0077cc;
+border-radius:50%;
+animation:spin 1s linear infinite;
+margin:auto;
+}
+
+/* Footer */
+
+.footer{
+margin-top:auto;
+text-align:center;
+padding:15px;
+color:#777;
+font-size:13px;
+}
+
+/* Animations */
+
+@keyframes spin{
+0%{transform:rotate(0deg);}
+100%{transform:rotate(360deg);}
+}
+
+@keyframes fadeIn{
+from{opacity:0; transform:translateY(-20px);}
+to{opacity:1; transform:translateY(0);}
+}
+
+@keyframes fadeUp{
+from{opacity:0; transform:translateY(20px);}
+to{opacity:1; transform:translateY(0);}
+}
+
+/* Responsive */
+
+@media (max-width:600px){
+
+.container{
+padding:25px;
+}
+
+input{
+width:100%;
+}
+
+button{
+width:100%;
+}
+
+.search-box{
+flex-direction:column;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+<img src="logo.png" class="logo">
+</div>
+
+<div class="container">
+
+<h2>Operating Systems - Practical Exam Location</h2>
+
+<p class="hint">
+Enter your Student ID (numbers only)<br>
+Example: <b>2400001</b>
+</p>
+
+<div class="search-box">
+
+<input 
+type="text"
+id="studentID"
+placeholder="Enter your ID"
+maxlength="10"
+onkeypress="return onlyNumbers(event)"
+>
+
+<button onclick="searchStudent()">Search</button>
+
+</div>
+
+<div class="loader" id="loader">
+<div class="spinner"></div>
+</div>
+
+<div class="table-container">
+
+<table id="resultTable" style="display:none">
+
+<thead>
+<tr>
+<th>Name</th>
+<th>ID</th>
+<th>Group</th>
+<th>Day</th>
+<th>Time</th>
+<th>Location</th>
+</tr>
+</thead>
+
+<tbody id="tableBody"></tbody>
+
+</table>
+
+</div>
+
+<p id="message" class="message"></p>
+
+</div>
+
+<div class="footer">
+Faculty of Computers & Information Technology
+<br>
+Egyptian E-Learning University
+</div>
+
+<script>
+
+let students=[];
+
+document.getElementById("loader").style.display="block";
+
+fetch("students.xlsx")
+.then(res=>res.arrayBuffer())
+.then(data=>{
+
+let workbook=XLSX.read(data,{type:"array"});
+let sheet=workbook.Sheets[workbook.SheetNames[0]];
+
+students=XLSX.utils.sheet_to_json(sheet);
+
+document.getElementById("loader").style.display="none";
+
+});
+
+function searchStudent(){
+
+let id=document.getElementById("studentID").value.trim();
+
+document.getElementById("message").innerText="";
+document.getElementById("resultTable").style.display="none";
+
+let student=students.find(s=>s.ID==id);
+
+if(student){
+
+document.getElementById("resultTable").style.display="table";
+
+document.getElementById("tableBody").innerHTML=`
+<tr>
+<td>${student.Name}</td>
+<td>${student.ID}</td>
+<td>${student.Group}</td>
+<td>${student.Day}</td>
+<td>${student.Time}</td>
+<td>${student.Location}</td>
+</tr>
+`;
+
+}
+
+else{
+
+document.getElementById("message").innerText="Student ID not found. Please check your ID.";
+
+}
+
+}
+
+function onlyNumbers(event){
+
+let charCode = event.which ? event.which : event.keyCode;
+
+if(charCode > 31 && (charCode < 48 || charCode > 57)){
+return false;
+}
+
+return true;
+
+}
+
+document.getElementById("studentID").addEventListener("keypress",function(e){
+
+if(e.key === "Enter"){
+searchStudent();
+}
+
+});
+
+</script>
+
+</body>
+</html>
